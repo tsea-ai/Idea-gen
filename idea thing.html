@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Startup Generator v3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* 1. DEFINE THEMING VARIABLES */
+        /* Default: Light Mode */
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --accent-bg: #f1f5f9;
+            --border-color: #e2e8f0;
+            --input-bg: #ffffff;
+        }
+
+        /* Dark Mode Overrides */
+        [data-theme="dark"] {
+            --primary-color: #0ea5e9;
+            --primary-hover: #0284c7;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --accent-bg: #334155;
+            --border-color: #475569;
+            --input-bg: #0f172a;
+        }
+
+        /* 2. BASE STYLES WITH SMOOTH TRANSITION */
+        * { 
+            box-sizing: border-box; 
+            font-family: 'Sarabun', sans-serif; 
+        }
+
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-main); 
+            margin: 0; 
+            padding: 40px 20px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            /* Smoothly animates background and color changes when toggling modes */
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container { 
+            position: relative; /* Needed to anchor the toggle button */
+            width: 100%; 
+            max-width: 700px; 
+            background: var(--card-bg); 
+            padding: 40px 35px 35px 35px; 
+            border-radius: 24px; 
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04); 
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* 3. THEME TOGGLE BUTTON STYLING */
+        .theme-toggle-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--accent-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            width: auto; /* Prevent button from filling width */
+            margin: 0;
+        }
+        
+        .theme-toggle-btn:hover {
+            transform: scale(1.05);
+            background: var(--border-color);
+        }
+
+        h1 { text-align: center; color: var(--primary-color); margin: 10px 0 10px 0; font-size: 2.2rem; font-weight: 700; }
+        .subtitle { text-align: center; color: var(--text-sub); margin-bottom: 30px; }
+        
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; }
+
+        textarea { width: 100%; height: 100px; padding: 14px; border-radius: 12px; border: 2px solid var(--border-color); background: var(--input-bg); color: var(--text-main); font-size: 16px; transition: all 0.3s; resize: none; }
+        textarea:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2); }
+        
+        .action-btn { width: 100%; padding: 15px; background: var(--primary-color); color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: 600; cursor: pointer; transition: all 0.2s; margin-top: 15px; }
+        .action-btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        
+        .loader { display: none; text-align: center; margin: 30px 0; color: var(--text-sub); }
+        .spinner { border: 4px solid var(--accent-bg); width: 36px; height: 36px; border-radius: 50%; border-left-color: var(--primary-color); animation: spin 1s linear infinite; margin: 0 auto 10px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .result { display: none; margin-top: 35px; border-top: 1px solid var(--border-color); padding-top: 25px; animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .result-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 20px; color: var(--primary-color); }
+        
+        .card { background: var(--accent-bg); padding: 20px; border-radius: 14px; margin-bottom: 15px; border: 1px solid var(--border-color); transition: background-color 0.3s ease; }
+        .card h3 { margin: 0 0 8px 0; font-size: 1.1rem; color: var(--text-main); }
+        .card p { margin: 0; color: var(--text-sub); line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <button class="theme-toggle-btn" onclick="toggleTheme()" id="themeBtn">
+        🌙 Dark Mode
+    </button>
+
+    <h1>🚀 Infinite Startup Generator</h1>
+    <p class="subtitle">พิมพ์ปัญหาอะไรก็ได้ในโลกนี้ ระบบจะประมวลผลโมเดลธุรกิจให้คุณทันที</p>
+
+    <div class="form-group">
+        <label for="problem">ปัญหาที่คุณพบเจอคืออะไร?</label>
+        <textarea id="problem" placeholder="เช่น หาช่างซ่อมแอร์ยาก, ไม่มีเวลาทำอาหารสุขภาพ, ลืมกินยา..."></textarea>
+    </div>
+    
+    <button class="action-btn" id="genBtn" onclick="generateStartup()">✨ วิเคราะห์ไอเดียระบบอัจฉริยะ</button>
+
+    <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <div id="loading-text">กำลังสแกน Pain Point...</div>
+    </div>
+
+    <div class="result" id="result">
+        <div class="result-title">📊 รายงานการวิเคราะห์ระบบนิเวศธุรกิจ</div>
+        <div id="cards-container"></div>
+    </div>
+</div>
+
+<script>
+// --- THEME TOGGLE LOGIC ---
+function toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute("data-theme");
+    const themeBtn = document.getElementById("themeBtn");
+    
+    if (currentTheme === "dark") {
+        // Switch to Light Mode
+        document.documentElement.removeAttribute("data-theme");
+        themeBtn.innerHTML = "🌙 Dark Mode";
+    } else {
+        // Switch to Dark Mode
+        document.documentElement.setAttribute("data-theme", "dark");
+        themeBtn.innerHTML = "☀️ Light Mode";
+    }
+}
+
+// --- BUSINESS ENGINE LOGIC (Same infinite generator mechanics) ---
+const prefixes = ["Fix", "Smart", "Easy", "Flow", "Lazy", "Flex", "Snap", "Auto"];
+const suffixes = ["Hub", "Connect", "Go", "Pro", "X", "Master", "AI", "App"];
+
+const dynamicRevenue = [
+    "ระบบสมัครสมาชิกรายเดือน (Subscription model) สำหรับเข้าถึงฟีเจอร์ระดับสูง",
+    "ส่วนแบ่งค่าธรรมเนียม (Commission Fee) 10-15% จากทุกๆ ยอดธุรกรรมบนแพลตฟอร์ม",
+    "โมเดล Freemium: เปิดให้ใช้งานฟังก์ชันพื้นฐานฟรี และเก็บเงินจากบริการ On-demand เสริม",
+    "B2B Enterprise Licensing: ขายสิทธิ์การใช้งานระบบให้กับองค์กรหรือบริษัทขนาดใหญ่"
+];
+
+const dynamicMvp = [
+    "สร้าง Landing Page เพื่ออธิบายคอนเซปต์และเปิดให้ผู้ที่สนใจลงชื่ออีเมลเอาไว้ (Waitlist)",
+    "ทำกลุ่มเฉพาะกิจบน Facebook/LINE เพื่อลองทำระบบแมนนวล (No-Code Manual Matching) ดูก่อน",
+    "สร้างแบบฟอร์มรับคำขอผ่าน Google Forms แล้วแอดมินช่วยประสานงานผ่านโทรศัพท์เพื่อทดสอบตลาด",
+    "ทำเว็บแอปพลิเคชันเวอร์ชันแรกอย่างง่ายด้วยแอดมินหลังบ้านแบบ 100% เพื่อทดสอบพฤติกรรมลูกค้า"
+];
+
+function generateStartup() {
+    const problemInput = document.getElementById("problem").value.trim();
+    if (!problemInput) { alert("กรุณาระบุปัญหาก่อนครับ!"); return; }
+
+    const btn = document.getElementById("genBtn");
+    const loader = document.getElementById("loader");
+    const resultDiv = document.getElementById("result");
+    const loadText = document.getElementById("loading-text");
+
+    resultDiv.style.display = "none";
+    btn.disabled = true;
+    loader.style.display = "block";
+
+    setTimeout(() => { loadText.innerText = "กำลังคำนวณ Target Audience..."; }, 700);
+
+    setTimeout(() => {
+        const cleanText = problemInput.replace(/อยาก|หา|ลืม|ไม่มี|ยาก/g, "").trim();
+        const keywords = cleanText.split(" ");
+        const mainSubject = keywords[0].substring(0, 8) || "Biz";
+
+        const randPrefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+        const randSuffix = suffixes[Math.floor(Math.random() * suffixes.length)];
+        const brandName = `${randPrefix}${mainSubject}${randSuffix}`;
+
+        const revenue = dynamicRevenue[Math.floor(Math.random() * dynamicRevenue.length)];
+        const mvp = dynamicMvp[Math.floor(Math.random() * dynamicMvp.length)];
+
+        const container = document.getElementById("cards-container");
+        container.innerHTML = `
+            <div class="card">
+                <h3>💡 ชื่อแนวคิดธุรกิจ (Business Identity)</h3>
+                <p><strong>${brandName}</strong> - แพลตฟอร์มรูปแบบใหม่ที่เข้ามาแก้ปัญหาเรื่อง [${problemInput}] โดยเฉพาะ เพื่อเปลี่ยนความยุ่งยากให้เป็นเรื่องง่ายด้วยระบบ Automation</p>
+            </div>
+            <div class="card">
+                <h3>🎯 กลุ่มลูกค้าเป้าหมาย</h3>
+                <p>กลุ่มคนที่กำลังเผชิญปัญหา "${problemInput}" โดยตรง, วัยรุ่นและคนทำงานยุคใหม่ที่ต้องการประหยัดเวลา และผู้ที่มองหาโซลูชันที่จบได้ในมือถือ</p>
+            </div>
+            <div class="card">
+                <h3>💰 รูปแบบโครงสร้างรายได้</h3>
+                <p>${revenue}</p>
+            </div>
+            <div class="card">
+                <h3>🛠 แผนเปิดตัวขั้นต่ำ (MVP)</h3>
+                <p>${mvp}</p>
+            </div>
+        `;
+
+        loader.style.display = "none";
+        btn.disabled = false;
+        resultDiv.style.display = "block";
+        resultDiv.scrollIntoView({ behavior: 'smooth' });
+    }, 1400);
+}
+</script>
+</body>
+</html>
